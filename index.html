@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Force Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font 'Inter' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Apply Inter font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple spinner animation */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 0.8s linear infinite;
+        }
+        /* Custom focus styles for dark mode */
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6; /* Tailwind blue-500 */
+            box-shadow: 0 0 0 2px #2563eb; /* Tailwind blue-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+    <div class="w-full max-w-4xl bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-10">
+        <h1 class="text-3xl font-bold text-center text-white mb-2">Maplestory Star Force Calculator</h1>
+        <p class="text-center text-gray-400 mb-8">Simulate enhancement costs (Backend: Flask)</p>
+
+        <!-- Error Message Container -->
+        <div id="error-container" class="bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded-lg mb-6 hidden" role="alert">
+            <strong class="font-bold">Error:</strong>
+            <span id="error-message" class="block sm:inline"></span>
+        </div>
+
+        <!-- Form -->
+        <form id="sf-form" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <!-- Left Column: Core Inputs -->
+                <div class="space-y-6">
+                    <div>
+                        <label for="start-sf" class="block text-sm font-medium text-gray-300 mb-1">Start Stars</label>
+                        <input type="number" id="start-sf" value="0" min="0" max="29" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="target-sf" class="block text-sm font-medium text-gray-300 mb-1">Target Stars</label>
+                        <input type="number" id="target-sf" value="22" min="1" max="30" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="item-level" class="block text-sm font-medium text-gray-300 mb-1">Item Level (e.g., 150, 160, 200)</label>
+                        <input type="number" id="item-level" value="200" min="100" max="250" step="10" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="num-trials" class="block text-sm font-medium text-gray-300 mb-1">Number of Trials</label>
+                        <input type="number" id="num-trials" value="1000" min="1" max="100000" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                    </div>
+                </div>
+
+                <!-- Right Column: Options -->
+                <div class="space-y-6">
+                    <div>
+                        <label for="mvp" class="block text-sm font-medium text-gray-300 mb-1">MVP Discount</label>
+                        <select id="mvp" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            <option value="none">None</option>
+                            <option value="silver">Silver (3%)</option>
+                            <option value="gold">Gold (5%)</option>
+                            <option value="diamond">Diamond (10%)</option>
+                            <option value="red">Red (10%)</option>
+                            <option value="black">Black (10%)</option>
+                        </select>
+                    </div>
+
+                    <div class="relative flex flex-col space-y-4 pt-2">
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="safeguard" class="h-5 w-5 rounded bg-gray-700 border-gray-600 text-blue-500 focus:ring-blue-600 ring-offset-gray-800 transition duration-150">
+                            <span class="text-gray-300">Safeguard (15 -> 17)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="reduced-meso" class="h-5 w-5 rounded bg-gray-700 border-gray-600 text-blue-500 focus:ring-blue-600 ring-offset-gray-800 transition duration-150">
+                            <span class="text-gray-300">Event (30% off)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="reduced-boom" class="h-5 w-5 rounded bg-gray-700 border-gray-600 text-blue-500 focus:ring-blue-600 ring-offset-gray-800 transition duration-150">
+                            <span class="text-gray-300">Reduced Boom Rate</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="starcatch" class="h-5 w-5 rounded bg-gray-700 border-gray-600 text-blue-500 focus:ring-blue-600 ring-offset-gray-800 transition duration-150">
+                            <span class="text-gray-300">Star Catching</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Button -->
+            <button type="submit" id="calculate-btn" class="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                <span id="btn-text">Calculate</span>
+                <div id="spinner" class="spinner hidden ml-2"></div>
+            </button>
+        </form>
+
+        <!-- Results -->
+        <div id="results-container" class="mt-10 pt-8 border-t border-gray-700 hidden">
+            <h2 class="text-2xl font-bold text-center text-white mb-6">Simulation Results</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <!-- Average -->
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-sm font-medium text-blue-300 uppercase tracking-wider mb-2">Average Mesos</h3>
+                    <p id="avg-money" class="text-2xl font-semibold text-white">_</p>
+                </div>
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-sm font-medium text-blue-300 uppercase tracking-wider mb-2">Average Booms</h3>
+                    <p id="avg-booms" class="text-2xl font-semibold text-white">_</p>
+                </div>
+                <!-- Spacer on medium screens -->
+                <div class="hidden md:block"></div>
+
+                <!-- Min -->
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-1">Min Mesos</h3>
+                    <p id="min-money" class="text-lg font-medium text-gray-200">_</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-1">Min Booms</h3>
+                    <p id="min-booms" class="text-lg font-medium text-gray-200">_</p>
+                </div>
+                
+                <!-- Max -->
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-1">Max Mesos</h3>
+                    <p id="max-money" class="text-lg font-medium text-gray-200">_</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg md:col-start-2">
+                    <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-1">Max Booms</h3>
+                    <p id="max-booms" class="text-lg font-medium text-gray-200">_</p>
+                </div>
+            </div>
+            <p id="total-trials" class="text-center text-gray-500 text-sm mt-6">_</p>
+        </div>
+    </div>
+
+    <!-- 
+        JavaScript implementation for the frontend.
+        It now collects input and sends it to the Flask backend API via fetch.
+    -->
+    <script type="module">
+        
+        // Configuration for the backend API
+        const API_URL = '/calculate';
+
+        // --- Helper functions for formatting ---
+        function formatMesos(amount) {
+            // Ensure amount is an integer for display
+            amount = Math.round(amount);
+
+            if (amount >= 1_000_000_000) {
+                return (amount / 1_000_000_000).toFixed(2) + 'b';
+            }
+            if (amount >= 1_000_000) {
+                return (amount / 1_000_000).toFixed(2) + 'm';
+            }
+            if (amount >= 1_000) {
+                return (amount / 1_000).toFixed(2) + 'k';
+            }
+            return amount.toLocaleString('en-US', {maximumFractionDigits: 0});
+        }
+
+        function formatBooms(amount, isAverage = false) {
+             if (isAverage) {
+                return amount.toFixed(2);
+             }
+             return Math.floor(amount).toLocaleString('en-US');
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-container').classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('error-container').classList.add('hidden');
+        }
+
+        // --- Main Event Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('sf-form');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const btnText = document.getElementById('btn-text');
+            const spinner = document.getElementById('spinner');
+            const resultsContainer = document.getElementById('results-container');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideError();
+
+                // 1. Set loading state
+                calculateBtn.disabled = true;
+                btnText.classList.add('hidden');
+                spinner.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                
+                // 2. Collect all inputs into a data object
+                const inputData = {
+                    start: parseInt(document.getElementById('start-sf').value),
+                    end: parseInt(document.getElementById('target-sf').value),
+                    item_level: parseInt(document.getElementById('item-level').value),
+                    num_trials: parseInt(document.getElementById('num-trials').value),
+                    mvp: document.getElementById('mvp').value,
+                    safeguard: document.getElementById('safeguard').checked,
+                    reduced_meso: document.getElementById('reduced-meso').checked,
+                    reduced_boom: document.getElementById('reduced-boom').checked,
+                    starcatch: document.getElementById('starcatch').checked,
+                };
+                
+                let results = null;
+
+                try {
+                    // 3. Send data to Flask backend
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(inputData),
+                    });
+
+                    // 4. Handle HTTP errors
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        throw new Error(errorBody.error || `HTTP error! Status: ${response.status}`);
+                    }
+
+                    // 5. Parse and store results
+                    results = await response.json();
+                    
+                    // 6. Display results
+                    document.getElementById('avg-money').textContent = formatMesos(results['average money']);
+                    document.getElementById('avg-booms').textContent = formatBooms(results['average booms'], true);
+                    
+                    document.getElementById('min-money').textContent = formatMesos(results['min_money']);
+                    document.getElementById('min-booms').textContent = formatBooms(results['min_booms']);
+
+                    document.getElementById('max-money').textContent = formatMesos(results['max_money']);
+                    document.getElementById('max-booms').textContent = formatBooms(results['max_booms']);
+
+                    document.getElementById('total-trials').textContent = `Based on ${results['num trials'].toLocaleString('en-US')} trials.`;
+                    
+                    resultsContainer.classList.remove('hidden');
+
+                } catch (err) {
+                    // Handle connection errors (e.g., Flask server is not running) or API errors
+                    showError(`Calculation failed. Ensure the Flask server is running at ${API_URL}. Details: ${err.message}`);
+                    console.error("Fetch error:", err);
+                }
+
+                // 7. Reset button state
+                calculateBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            });
+        });
+
+    </script>
+</body>
+</html>
